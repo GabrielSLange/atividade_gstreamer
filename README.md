@@ -178,7 +178,8 @@ bibliotecas do outro GStreamer):
 .\gui.bat servidor
 ```
 
-Abra o cliente primeiro (porta 5000) e depois o servidor (IP `127.0.0.1`, porta 5000) e clique em Iniciar nos dois.
+Só `.\gui.bat`, sem argumento (ou duplo clique nele), abre o cliente e o servidor juntos. Clique em Iniciar primeiro
+no cliente (porta 5000) e depois no servidor (IP `127.0.0.1`, porta 5000).
 Para outro computador, use o IP dele no servidor. Testado no mesmo computador; entre dispositivos ainda não.
 
 ## Como funciona
@@ -239,6 +240,8 @@ gst-launch-1.0 udpsrc port=5000 caps="application/x-rtp,media=audio,clock-rate=4
 | `nao foi possivel criar os elementos` | Falta um plugin do GStreamer. Confira com `gst-inspect-1.0 <elemento>`. |
 | DLL não encontrada ao abrir o `.exe` | Abra um terminal novo ou adicione a pasta `bin` do GStreamer ao `PATH`. |
 | Transmissor "transmite" mas nada chega | O `udpsink` não reclama de host inexistente: confira o IP digitado. |
+| `bin\servidor.exe` ou `bin\cliente.exe` fecham na hora ao abrir | Faltam as DLLs do MSYS2 no `PATH`. Abra pelo `.\gui.bat servidor` ou `.\gui.bat cliente`. |
+| A janela do `gui.bat` demora muito para abrir | Os dois GStreamer disputavam o mesmo cache de plugins. O `gui.bat` usa um cache próprio (`GST_REGISTRY`); só a primeira abertura demora alguns segundos. |
 
 ## Limitações
 
