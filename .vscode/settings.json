@@ -1,0 +1,3 @@
+{
+  "c-cpp-compile-run.c-linker-flags": "C:/PROGRA~1/gstreamer/1.0/mingw_x86_64/lib/libgstreamer-1.0.dll.a C:/PROGRA~1/gstreamer/1.0/mingw_x86_64/lib/libgobject-2.0.dll.a C:/PROGRA~1/gstreamer/1.0/mingw_x86_64/lib/libglib-2.0.dll.a"
+}
