@@ -1,15 +1,15 @@
 #include <gst/gst.h>
 #include <stdlib.h>
 
-// Treino 2 cria e executa uma pipeline que gera um tom de áudio e o transmite via UDP para um host e porta especificados.
+// Treino 3 cria e executa uma pipeline que recebe um tom de áudio transmitido via RTP/UDP em uma porta, usando um jitter buffer, e o toca no alto-falante.
 int main(int argc, char *argv[])
 {
     gst_init(&argc, &argv);
 
     // Argumentos passados no comando
 
-    int porta = argc > 3 ? atoi(argv[3]) : 5000;
-    int lantencia_ms = argc > 4 ? atoi(argv[4]) : 200;
+    int porta = argc > 1 ? atoi(argv[1]) : 5000;
+    int lantencia_ms = argc > 2 ? atoi(argv[2]) : 200;
 
     // Criar elementos do pipeline
     GstElement *pipeline = gst_pipeline_new("pipeline");
