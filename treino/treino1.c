@@ -1,6 +1,7 @@
 #include <gst/gst.h>
 #include <stdlib.h>
-
+// Treino 1 cria e executa uma pipeline simples que gera um tom de áudio e o reproduz localmente.
+// A frequência do tom pode ser especificada como argumento do comando, caso contrário, será usada a frequência padrão de 5000 Hz.
 int main(int argc, char *argv[])
 {
 	gst_init(&argc, &argv);
@@ -50,7 +51,6 @@ int main(int argc, char *argv[])
 
 	g_print("Pipeline finalizada ...\n");
 
-	// 
 	if (message && GST_MESSAGE_TYPE(message) == GST_MESSAGE_ERROR)
 	{
 		g_printerr("Erro no pipeline.\n");

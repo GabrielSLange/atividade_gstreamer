@@ -57,6 +57,18 @@ Se o programa usar outra biblioteca do GStreamer (como `appsrc`), junte o nome d
 cmd /c "pkg-config --cflags --libs gstreamer-1.0 gstreamer-app-1.0 > flags.txt"
 ```
 
+## Receptor de teste (para testar um transmissor RTP)
+
+Abra **outro terminal** e deixe este rodando. Ele escuta a porta 5000 e toca o áudio recebido:
+
+```powershell
+gst-launch-1.0 udpsrc port=5000 caps="application/x-rtp,media=audio,clock-rate=44100,encoding-name=L16,channels=2,payload=96" ! rtpjitterbuffer latency=200 ! rtpL16depay ! audioconvert ! audioresample ! autoaudiosink
+```
+
+Depois rode o transmissor no primeiro terminal. **Ctrl+C** encerra os dois.
+
+Se a porta for outra, troque o `port=5000`. O `audioresample` é necessário: sem ele dá `not-negotiated`, porque a placa de som pode não aceitar 44100 Hz.
+
 ## VS Code: F6
 
 Compila e roda, sem parâmetro. O `.exe` vai para `treino\output\`. A configuração está em `.vscode\`.
