@@ -4,16 +4,19 @@
 // Treino 6 cria e executa uma pipeline que recebe o áudio e o vídeo do Treino 5 (MPEG-TS via UDP), separa os dois fluxos e toca cada um.
 // Uso: treino6 [porta]   (padrão: 5000)
 //
-//   udpsrc -> tsdemux --(vídeo)--> h264parse -> avdec_h264 -> videoconvert -> autovideosink
-//                     \-(áudio)--> aacparse -> avdec_aac -> audioconvert -> audioresample -> autoaudiosink
+//   udpsrc -> tsdemux --(vídeo)--> queue -> h264parse -> avdec_h264 -> videoconvert -> autovideosink
+//                     \-(áudio)--> queue -> aacparse -> avdec_aac -> audioconvert -> audioresample -> autoaudiosink
 //
 // O tsdemux só descobre quais fluxos existem depois de ler os primeiros pacotes. Por isso ele começa sem saídas (pads),
 // e a ligação com os ramos de vídeo e de áudio é feita numa função (callback) que o GStreamer chama quando uma saída
 // aparece: o sinal "pad-added". É o chamado pad dinâmico.
+//
+// A queue no começo de cada ramo põe o vídeo e o áudio em threads separadas. Sem ela, um ramo que fica esperando o
+// relógio (como o áudio) trava o tsdemux e o outro ramo quase não recebe dados (o vídeo não aparece).
 
 // Primeiro elemento de cada ramo (globais para o callback poder usar)
-static GstElement *parseVideo = NULL;
-static GstElement *parseAudio = NULL;
+static GstElement *filaVideo = NULL;
+static GstElement *filaAudio = NULL;
 
 // Chamada pelo GStreamer sempre que o tsdemux cria uma saída (uma para o vídeo e outra para o áudio)
 static void ao_criar_pad(GstElement *demux, GstPad *pad, gpointer dados)
@@ -26,11 +29,11 @@ static void ao_criar_pad(GstElement *demux, GstPad *pad, gpointer dados)
     GstElement *destino = NULL;
     if (g_str_has_prefix(tipo, "video/x-h264"))
     {
-        destino = parseVideo;
+        destino = filaVideo;
     }
     else if (g_str_has_prefix(tipo, "audio/mpeg"))
     {
-        destino = parseAudio;
+        destino = filaAudio;
     }
 
     // Ligar a saída do tsdemux na entrada (sink) do ramo escolhido
@@ -59,19 +62,21 @@ int main(int argc, char *argv[])
     GstElement *udp = gst_element_factory_make("udpsrc", "udp");
     GstElement *demux = gst_element_factory_make("tsdemux", "demux");
     // Ramo do vídeo
-    parseVideo = gst_element_factory_make("h264parse", "parseVideo");
+    filaVideo = gst_element_factory_make("queue", "filaVideo");
+    GstElement *parseVideo = gst_element_factory_make("h264parse", "parseVideo");
     GstElement *decVideo = gst_element_factory_make("avdec_h264", "decVideo");
     GstElement *conversaoVideo = gst_element_factory_make("videoconvert", "convVideo");
     GstElement *saidaVideo = gst_element_factory_make("autovideosink", "saidaVideo");
     // Ramo do áudio
-    parseAudio = gst_element_factory_make("aacparse", "parseAudio");
+    filaAudio = gst_element_factory_make("queue", "filaAudio");
+    GstElement *parseAudio = gst_element_factory_make("aacparse", "parseAudio");
     GstElement *decAudio = gst_element_factory_make("avdec_aac", "decAudio");
     GstElement *conversaoAudio = gst_element_factory_make("audioconvert", "convAudio");
     GstElement *resample = gst_element_factory_make("audioresample", "resample");
     GstElement *saidaAudio = gst_element_factory_make("autoaudiosink", "saidaAudio");
 
     // Checar se algum veio null
-    if (!pipeline || !udp || !demux || !parseVideo || !decVideo || !conversaoVideo || !saidaVideo || !parseAudio || !decAudio || !conversaoAudio || !resample || !saidaAudio)
+    if (!pipeline || !udp || !demux || !filaVideo || !parseVideo || !decVideo || !conversaoVideo || !saidaVideo || !filaAudio || !parseAudio || !decAudio || !conversaoAudio || !resample || !saidaAudio)
     {
         g_printerr("Erro ao criar elementos do pipeline.\n");
         return 1;
@@ -83,12 +88,12 @@ int main(int argc, char *argv[])
     gst_caps_unref(caps);
 
     // Adicionar elementos ao pipeline
-    gst_bin_add_many(GST_BIN(pipeline), udp, demux, parseVideo, decVideo, conversaoVideo, saidaVideo, parseAudio, decAudio, conversaoAudio, resample, saidaAudio, NULL);
+    gst_bin_add_many(GST_BIN(pipeline), udp, demux, filaVideo, parseVideo, decVideo, conversaoVideo, saidaVideo, filaAudio, parseAudio, decAudio, conversaoAudio, resample, saidaAudio, NULL);
 
     // Linkar elementos do pipeline: o demux NÃO é ligado aos ramos aqui (pads dinâmicos), só o udp nele
     if (!gst_element_link(udp, demux) ||
-        !gst_element_link_many(parseVideo, decVideo, conversaoVideo, saidaVideo, NULL) ||
-        !gst_element_link_many(parseAudio, decAudio, conversaoAudio, resample, saidaAudio, NULL))
+        !gst_element_link_many(filaVideo, parseVideo, decVideo, conversaoVideo, saidaVideo, NULL) ||
+        !gst_element_link_many(filaAudio, parseAudio, decAudio, conversaoAudio, resample, saidaAudio, NULL))
     {
         // Se não conseguir linkar, printa erro e libera memória
         g_printerr("Erro ao linkar elementos do pipeline.\n");

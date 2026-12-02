@@ -69,6 +69,18 @@ Depois rode o transmissor no primeiro terminal. **Ctrl+C** encerra os dois.
 
 Se a porta for outra, troque o `port=5000`. O `audioresample` é necessário: sem ele dá `not-negotiated`, porque a placa de som pode não aceitar 44100 Hz.
 
+## Qual treino usar
+
+| Preciso de... | Treino |
+|---|---|
+| Tocar um tom (pipeline mínima, bus, argumentos) | 1 |
+| Transmitir áudio por RTP/UDP | 2 |
+| Receber áudio RTP com jitter buffer | 3 |
+| Tocar vídeo e áudio de arquivos, mudar FPS, tamanho e cor (`gst_parse_launch`) | 4 |
+| Transmitir áudio e vídeo juntos (dois ramos num `mpegtsmux`) | 5 |
+| Receber com `tsdemux`, pads dinâmicos e `queue` | 6 |
+| Janela (GTK) com campos e botões | não tem treino aqui: veja `src/servidor.c` e `src/cliente.c` na branch `atividade-final-streaming` no GitHub |
+
 ## VS Code: F6
 
 Compila e roda, sem parâmetro. O `.exe` vai para `treino\output\`. A configuração está em `.vscode\`.
