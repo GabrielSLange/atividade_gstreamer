@@ -1,0 +1,2 @@
+-Wall
+-mms-bitfields -IC:/Program\ Files/gstreamer/1.0/mingw_x86_64/lib/pkgconfig/../../include/gstreamer-1.0 -IC:/Program\ Files/gstreamer/1.0/mingw_x86_64/lib/pkgconfig/../../include -IC:/Program\ Files/gstreamer/1.0/mingw_x86_64/lib/pkgconfig/../../include/glib-2.0 -IC:/Program\ Files/gstreamer/1.0/mingw_x86_64/lib/pkgconfig/../../lib/glib-2.0/include -IC:/Program\ Files/gstreamer/1.0/mingw_x86_64/lib/pkgconfig/../../include -LC:/Program\ Files/gstreamer/1.0/mingw_x86_64/lib/pkgconfig/../../lib -lgstreamer-1.0 -lgobject-2.0 -lglib-2.0 -lintl
