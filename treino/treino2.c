@@ -15,13 +15,13 @@ int main(int argc, char *argv[])
     GstElement *pipeline = gst_pipeline_new("pipeline");
     GstElement *audioFonte = gst_element_factory_make("audiotestsrc", "fonte");
     GstElement *conversaoUsada = gst_element_factory_make("audioconvert", "conv");
-    GstElement *aduioResample = gst_element_factory_make("audioresample", "resample");
+    GstElement *audioResample = gst_element_factory_make("audioresample", "resample");
     GstElement *filtro = gst_element_factory_make("capsfilter", "filtro");
     GstElement *rtpPay = gst_element_factory_make("rtpL16pay", "rtpPay");
     GstElement *sincronizacao = gst_element_factory_make("udpsink", "sinq");
 
     // Checar se algum veio null
-    if (!pipeline || !audioFonte || !conversaoUsada || !aduioResample || !filtro || !rtpPay || !sincronizacao)
+    if (!pipeline || !audioFonte || !conversaoUsada || !audioResample || !filtro || !rtpPay || !sincronizacao)
     {
         g_printerr("Erro ao criar elementos do pipeline.\n");
         return -1;
@@ -29,15 +29,15 @@ int main(int argc, char *argv[])
 
     // Configurar os elementos da pipeline
     g_object_set(audioFonte, "is-live", TRUE, "freq", freq, NULL);
-    g_object_set(filtro, "caps", gst_caps_from_string("audio/x-raw,format=S16BE,rate=44100, channels=2"), NULL);
+    g_object_set(filtro, "caps", gst_caps_from_string("audio/x-raw,format=S16BE,rate=44100,channels=2"), NULL);
     g_object_set(rtpPay, "pt", 96, NULL);
     g_object_set(sincronizacao, "host", host, "port", porta, NULL);
 
     // Adicionar elementos ao pipeline
-    gst_bin_add_many(GST_BIN(pipeline), audioFonte, conversaoUsada, sincronizacao, NULL);
+    gst_bin_add_many(GST_BIN(pipeline), audioFonte, conversaoUsada, audioResample, filtro, rtpPay, sincronizacao, NULL);
 
     // Linkar elementos do pipeline
-    if (!gst_element_link_many(audioFonte, conversaoUsada, sincronizacao, NULL))
+    if (!gst_element_link_many(audioFonte, conversaoUsada, audioResample, filtro, rtpPay, sincronizacao, NULL))
     {
         // Se não conseguir linkar, printa erro e libera memória
         g_printerr("Erro ao linkar elementos do pipeline.\n");
@@ -74,7 +74,6 @@ int main(int argc, char *argv[])
     gst_object_unref(busao);
     gst_element_set_state(pipeline, GST_STATE_NULL);
     gst_object_unref(pipeline);
-    gst_caps_unref(gst_caps_from_string("audio/x-raw,format=S16BE,rate=44100, channels=2"));
 
     return codigo;
 };
