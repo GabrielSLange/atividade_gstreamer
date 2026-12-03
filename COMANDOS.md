@@ -79,6 +79,7 @@ Se a porta for outra, troque o `port=5000`. O `audioresample` é necessário: se
 | Tocar vídeo e áudio de arquivos, mudar FPS, tamanho e cor (`gst_parse_launch`) | 4 |
 | Transmitir áudio e vídeo juntos (dois ramos num `mpegtsmux`) | 5 |
 | Receber com `tsdemux`, pads dinâmicos e `queue` | 6 |
+| Transmitir e **exibir o vídeo na tela ao mesmo tempo** (`tee` + `queue`) | 7 |
 | Janela (GTK) com campos e botões | não tem treino aqui: veja `src/servidor.c` e `src/cliente.c` na branch `atividade-final-streaming` no GitHub |
 
 ## VS Code: F6
